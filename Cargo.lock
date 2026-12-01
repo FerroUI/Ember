@@ -675,6 +675,7 @@ dependencies = [
  "ferroui-controls",
  "ferroui-harfbuzz",
  "ferroui-opengl",
+ "ferroui-skia",
  "ferroui-vello",
  "url",
  "wasm-bindgen",
