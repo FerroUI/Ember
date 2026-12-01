@@ -16,7 +16,8 @@ name = "ember-browser"
 path = "program.rs"
 
 [features]
-default = []
+default = ["skia"]
+skia = ["ferroui-browser/skia"]
 vello = ["ferroui-browser/vello"]
 
 [dependencies]
