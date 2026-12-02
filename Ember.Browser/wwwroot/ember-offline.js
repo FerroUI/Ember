@@ -10,7 +10,8 @@
     const shellName = prefix + self.EMBER_SHELL_VERSION;
     const modulePrefix = `ember-wasm:${scope}:`;
     const modules = new Map();
-    for (const path of self.EMBER_SHELL_FILES.filter(file => file.endsWith(".wasm"))) {
+    // The module is `<name>.wasm`, or `<name>.wasm.br` in a site packaged with brotli.
+    for (const path of self.EMBER_SHELL_FILES.filter(file => file.endsWith(".wasm") || file.endsWith(".wasm.br"))) {
         const digest = self.EMBER_MODULE_HASHES?.[path];
         modules.set(new URL(path, scope).href, {
             name: digest ? modulePrefix + digest : shellName,

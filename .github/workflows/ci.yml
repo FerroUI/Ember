@@ -35,6 +35,10 @@ jobs:
         npm ci --prefix Ember.Browser
         npm test --prefix Ember.Browser
       browser-package: ember-browser
+      # GitHub Pages compresses with gzip only: the module is published as brotli and decoded by the
+      # loader of the page (FerroUI/docs/apps.md, "Brotli for GitHub Pages"). The offline shell
+      # caches the .wasm.br file as the module.
+      browser-brotli: true
       # The offline application shell of the default site.
       browser-script: node Ember.Browser/write-offline-manifest.mjs . --package-font --out "$SITE"
       # The packaged interactions reuse this site's artifact and the runner's Chrome.

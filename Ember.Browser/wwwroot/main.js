@@ -36,7 +36,8 @@ async function startReader() {
         const preload = document.createElement("link");
         preload.rel = "preload";
         preload.as = "fetch";
-        preload.type = "application/wasm";
+        // A module packaged with brotli (`.wasm.br`) is not served as a WebAssembly module.
+        if (wasm.content.endsWith(".wasm")) preload.type = "application/wasm";
         preload.crossOrigin = "anonymous";
         preload.href = wasm.content;
         document.head.append(preload);

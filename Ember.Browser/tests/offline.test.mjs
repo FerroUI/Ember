@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 const source = fs.readFileSync(new URL("../wwwroot/ember-offline.js", import.meta.url), "utf8");
 
-function worker({ isolate = false, failure = false, streamFailure = false, moduleStatus = 200, existing = false, cachedModule = false } = {}) {
+function worker({ isolate = false, failure = false, streamFailure = false, moduleStatus = 200, existing = false, cachedModule = false, module = "ember-browser.wasm" } = {}) {
     const listeners = new Map();
     const deleted = [];
     const added = [];
@@ -13,7 +13,7 @@ function worker({ isolate = false, failure = false, streamFailure = false, modul
     const scope = "https://example.test/ember/";
     const writes = new Map();
     const cache = {
-        keys: async file => cachedModule && file.endsWith(".wasm") ? [file] : [],
+        keys: async file => cachedModule && file.endsWith(module) ? [file] : [],
         add: async request => {
             if (streamFailure) throw new DOMException("Streamed module could not be cached", "NetworkError");
             added.push(request.url);
@@ -29,8 +29,8 @@ function worker({ isolate = false, failure = false, streamFailure = false, modul
         location: { href: scope + "ferroui-sw.js" + (isolate ? "?coi=1" : "") },
         registration: { scope },
         EMBER_SHELL_VERSION: "new",
-        EMBER_SHELL_FILES: ["index.html", "app.css", "ember-browser.wasm"],
-        EMBER_MODULE_HASHES: { "ember-browser.wasm": "test-digest" },
+        EMBER_SHELL_FILES: ["index.html", "app.css", module],
+        EMBER_MODULE_HASHES: { [module]: "test-digest" },
         addEventListener: (type, callback) => listeners.set(type, callback),
     };
     vm.runInNewContext(source, {
@@ -123,4 +123,18 @@ test("a shell-only upgrade neither fetches nor rewrites the existing module", as
     assert.deepEqual(instance.added, [instance.scope + "index.html", instance.scope + "app.css"]);
     assert.deepEqual(instance.requested, []);
     assert.equal(instance.writes.size, 0);
+});
+
+test("a module packaged with brotli is cached by its digest like a plain module", async () => {
+    const module = "ember-browser.wasm.br";
+    const fresh = worker({ module });
+    let install;
+    fresh.listeners.get("install")({ waitUntil: promise => { install = promise; } });
+    await install;
+    assert.deepEqual(fresh.added, [fresh.scope + "index.html", fresh.scope + "app.css", fresh.scope + module]);
+    const upgrade = worker({ module, cachedModule: true });
+    upgrade.listeners.get("install")({ waitUntil: promise => { install = promise; } });
+    await install;
+    assert.deepEqual(upgrade.added, [upgrade.scope + "index.html", upgrade.scope + "app.css"]);
+    assert.deepEqual(upgrade.requested, []);
 });
