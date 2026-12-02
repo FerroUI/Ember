@@ -33,7 +33,10 @@ function visit(directory) {
 }
 visit(out);
 files.sort();
-const modules = files.filter(file => file.endsWith(".wasm"));
+// The module of the site: `<name>.wasm`, or `<name>.wasm.br` in a site packaged with brotli
+// (FerroUI's build-browser.sh --brotli), whose decoder module is not the application.
+const BROTLI_DECODER = "ferroui-brotli.wasm";
+const modules = files.filter(file => file.endsWith(".wasm.br") || (file.endsWith(".wasm") && file !== BROTLI_DECODER));
 const html = path.join(out, "index.html");
 if (modules.length === 1 && /^[a-zA-Z0-9_.-]+$/.test(modules[0])) {
     const markup = fs.readFileSync(html, "utf8").replace("<!-- Ember single-module hint -->",
