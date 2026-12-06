@@ -50,11 +50,11 @@ async function waitText(page, text) {
     await page.waitFor(`globalThis.ember?.emberState && JSON.parse(ember.emberState())?.elements.some(e => e.text === ${JSON.stringify(text)})`, 30000);
 }
 async function clickPoint(page, x, y, settleMs = 150) {
-    // Under software WebGPU (SwiftShader), a mouseMove can wait behind an in-flight GPU frame in
-    // Chromium's compositor IPC. Draining one macrotask after mouseMove lets the renderer flush
-    // queued layout/dispatcher updates before mouseDown+mouseUp arrive.
+    // Under software WebGPU (SwiftShader), shader compilation or rasterization can stall rAF.
+    // Waiting two animation frames lets the compositor commit updated hit-test targets before
+    // pointer press/release arrive.
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
     await page.mouseMove(x, y);
-    await page.evaluate("new Promise(r => setTimeout(r, 0))");
     await page.mouseDown(x, y);
     await page.mouseUp(x, y);
     await sleep(settleMs);
@@ -78,6 +78,7 @@ async function touchDrag(page, x, y, endX, endY, beforeRelease) {
     await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     const point = (x, y) => ({ x, y, id: 1, radiusX: 6, radiusY: 6, force: 1 });
     const move = (x, y) => page.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point(x, y)] });
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
     await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(x, y)] });
     for (let step = 1; step <= 10; ++step) {
         await move(x + (endX - x) * step / 10, y + (endY - y) * step / 10);
@@ -93,7 +94,7 @@ async function reveal(page, predicate, direction = 1) {
         const snapshot = await state(page);
         if (snapshot.elements.some(element => element.hit && predicate(element))) return;
         await page.wheel(snapshot.width - 110, snapshot.height * 0.65, 0, 320 * direction);
-        await page.evaluate("new Promise(r => setTimeout(r, 0))");
+        await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
     }
     throw new Error("Could not scroll the target into view");
 }
