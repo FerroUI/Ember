@@ -40,9 +40,17 @@ pub fn run_main(href: &str) {
         );
         true
     }));
+    #[cfg(feature = "progpu")]
+    {
+        use ferroui_progpu::ProGpuApplicationExtensions;
+        ferroui_browser::register_progpu_renderer(|builder| builder.use_progpu());
+    }
     let mut options = BrowserPlatformOptions::default();
     if href.contains("RenderingMode=Software2D") {
         options.rendering_mode = vec![BrowserRenderingMode::Software2D];
+    }
+    if href.contains("Renderer=Skia") && BrowserRenderer::Skia.is_available() {
+        options.renderer = BrowserRenderer::Skia;
     }
     if href.contains("Renderer=Vello") && BrowserRenderer::Vello.is_available() {
         options.renderer = BrowserRenderer::Vello;

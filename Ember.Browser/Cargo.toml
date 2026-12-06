@@ -16,7 +16,8 @@ name = "ember-browser"
 path = "program.rs"
 
 [features]
-default = ["skia"]
+default = ["progpu"]
+progpu = ["ferroui-browser/progpu", "dep:ferroui-progpu"]
 skia = ["ferroui-browser/skia"]
 vello = ["ferroui-browser/vello"]
 
@@ -26,6 +27,7 @@ ember-core = { path = "../Ember.Core", default-features = false }
 ferroui-base = { workspace = true }
 ferroui-controls = { workspace = true }
 ferroui-browser = { workspace = true }
+ferroui-progpu = { workspace = true, optional = true }
 # The four standard weights of Inter (Ember names no Thin or Light), as files of the site that the
 # loader fetches beside the module and registers before the start (FerroUI/docs/apps.md, section 5).
 # A path dependency, because the workspace entry keeps the default features.
