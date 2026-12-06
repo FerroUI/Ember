@@ -185,7 +185,7 @@ impl ReaderView {
         let generation = self.detail_generation.get();
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let result = repo.load_user(&name, services::now(), mode).await;
                 let Some(view) = weak
                     .upgrade()
@@ -489,7 +489,7 @@ impl ReaderView {
                 let author = author.clone();
                 let missing = missing.clone();
                 drop(
-                    Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+                    Dispatcher::ui_thread().spawn_local(async move {
                         let batch = repo
                             .load_items(&missing, services::now(), FetchMode::Refresh)
                             .await;

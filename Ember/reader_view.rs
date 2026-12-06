@@ -1005,7 +1005,7 @@ impl ReaderView {
         };
         *self.repository.borrow_mut() = Some(repo.clone());
         let weak = self.to_ref().downgrade();
-        drop(Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+        drop(Dispatcher::ui_thread().spawn_local(async move {
             let result = repo.load_state().await;
             if let Some(view) = weak.upgrade() {
                 // A backup import can complete while storage is still opening.
@@ -1097,7 +1097,7 @@ impl ReaderView {
             return;
         };
         let weak = self.to_ref().downgrade();
-        drop(Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+        drop(Dispatcher::ui_thread().spawn_local(async move {
             loop {
                 let Some(view) = weak.upgrade() else { return };
                 let revision = view.revision.get();
@@ -1128,7 +1128,7 @@ impl ReaderView {
         self.set_cache_work(CacheWork::Pruning);
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let Some(view) = weak.upgrade() else { return };
                 let prune = repo.prune_cache(&view.state.borrow());
                 drop(view);
@@ -1304,7 +1304,7 @@ impl ReaderView {
         }
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 if needs_preview && offset == 0 && mode != FetchMode::Offline {
                     if let FeedRoute::Feed(kind) = route {
                         if let Ok(cached) = repo
@@ -2209,7 +2209,7 @@ impl ReaderView {
         let budget = self.thread_budget.get();
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 if mode != FetchMode::Offline {
                     let preview = repo
                         .load_thread(id, budget, services::now(), FetchMode::Offline)
@@ -2897,7 +2897,7 @@ impl ReaderView {
         };
         self.set_cache_work(CacheWork::Clearing);
         let weak = self.to_ref().downgrade();
-        drop(Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+        drop(Dispatcher::ui_thread().spawn_local(async move {
             let result = repo.clear_cache().await;
             let Some(view) = weak.upgrade() else { return; };
             // Even an interrupted clear can remove part of a previously verified thread.
@@ -3550,7 +3550,7 @@ impl ReaderView {
         };
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 // Fetch the local manifest before overwriting persistent state, even if the
                 // startup callback hasn't run. A corrupt state can still be recovered by import.
                 if let Ok(local) = repo.load_state().await {
@@ -3602,7 +3602,7 @@ impl ReaderView {
         let pending = top.launcher().launch_uri_async(&uri);
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 if !pending.await {
                     if let Some(v) = weak.upgrade() {
                         v.status(
@@ -3623,7 +3623,7 @@ impl ReaderView {
         let weak = self.to_ref().downgrade();
         let success = success.to_owned();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let result = pending.await;
                 if let Some(v) = weak.upgrade() {
                     match result {

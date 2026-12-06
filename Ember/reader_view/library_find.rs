@@ -246,7 +246,7 @@ impl ReaderView {
         self.label("FeedSummary")
             .set_text(Some("Searching this device…"));
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let terms: Vec<_> = query.split_whitespace().collect();
                 let mut found = Vec::new();
                 let mut missing = 0;
