@@ -68,6 +68,10 @@ async function click(page, predicate, description) {
         if (element || Date.now() > end) break;
     }
     assert(element, `No visible hit target: ${description}`);
+    // Wait two animation frames and re-read coordinates so post-resize/post-navigation layout and
+    // compositor hit-test targets match the clicked point under software WebGPU (SwiftShader).
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
+    element = (await state(page)).elements.find(element => element.hit && predicate(element)) ?? element;
     await clickPoint(page, element.x + element.width / 2, element.y + element.height / 2, 250);
 }
 const byName = (page, name) => click(page, element => element.name === name, name);
