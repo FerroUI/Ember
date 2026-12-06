@@ -194,7 +194,7 @@ impl ReaderView {
         AutomationProperties::set_name(&retry, Some("Retrying unavailable stories"));
         let owner = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let batch = repo.load_items(&ids, services::now(), mode).await;
                 let Some(view) = owner
                     .upgrade()

@@ -49,17 +49,30 @@ async function state(page) { return JSON.parse(await page.evaluate("ember.emberS
 async function waitText(page, text) {
     await page.waitFor(`globalThis.ember?.emberState && JSON.parse(ember.emberState())?.elements.some(e => e.text === ${JSON.stringify(text)})`, 30000);
 }
+async function clickPoint(page, x, y, settleMs = 150) {
+    // Under software WebGPU (SwiftShader), shader compilation or rasterization can stall rAF.
+    // Waiting two animation frames lets the compositor commit updated hit-test targets before
+    // pointer press/release arrive.
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
+    await page.mouseMove(x, y);
+    await page.mouseDown(x, y);
+    await page.mouseUp(x, y);
+    await sleep(settleMs);
+}
 async function click(page, predicate, description) {
     // A control that appears with a change (the dismiss button of a new status) becomes a hit target
     // after the next layout and frame, which a slower runner may not have reached yet: wait for it.
     let element;
-    for (const end = Date.now() + 5000; ; await sleep(100)) {
+    for (const end = Date.now() + 30000; ; await sleep(100)) {
         element = (await state(page)).elements.find(element => element.hit && predicate(element));
         if (element || Date.now() > end) break;
     }
     assert(element, `No visible hit target: ${description}`);
-    await page.click(element.x + element.width / 2, element.y + element.height / 2);
-    await sleep(250);
+    // Wait two animation frames and re-read coordinates so post-resize/post-navigation layout and
+    // compositor hit-test targets match the clicked point under software WebGPU (SwiftShader).
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
+    element = (await state(page)).elements.find(element => element.hit && predicate(element)) ?? element;
+    await clickPoint(page, element.x + element.width / 2, element.y + element.height / 2, 250);
 }
 const byName = (page, name) => click(page, element => element.name === name, name);
 const byText = (page, text) => click(page, element => element.text === text, text);
@@ -69,6 +82,7 @@ async function touchDrag(page, x, y, endX, endY, beforeRelease) {
     await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
     const point = (x, y) => ({ x, y, id: 1, radiusX: 6, radiusY: 6, force: 1 });
     const move = (x, y) => page.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point(x, y)] });
+    await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
     await page.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(x, y)] });
     for (let step = 1; step <= 10; ++step) {
         await move(x + (endX - x) * step / 10, y + (endY - y) * step / 10);
@@ -80,10 +94,11 @@ async function touchDrag(page, x, y, endX, endY, beforeRelease) {
 }
 
 async function reveal(page, predicate, direction = 1) {
-    for (let attempt = 0; attempt < 12; ++attempt) {
+    for (let attempt = 0; attempt < 16; ++attempt) {
         const snapshot = await state(page);
         if (snapshot.elements.some(element => element.hit && predicate(element))) return;
         await page.wheel(snapshot.width - 110, snapshot.height * 0.65, 0, 320 * direction);
+        await page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))");
     }
     throw new Error("Could not scroll the target into view");
 }
@@ -306,7 +321,7 @@ await run([
             await waitText(page, "1 of 2 matching comments");
             const row = (await state(page)).elements.find(e => e.hit && e.automationName?.startsWith(title + ","));
             assert(row, "Selected story is missing from the feed");
-            await page.click(row.x + row.width / 2, row.y + row.height / 2);
+            await clickPoint(page, row.x + row.width / 2, row.y + row.height / 2);
             await waitText(page, "1 of 2 matching comments");
             await byName(page, "SaveButton");
             await byAutomation(page, "Remove saved story");
@@ -756,7 +771,7 @@ await run([
                 const tool = elements.find(e => e.hit && e.name === name
                     && Math.abs((e.y + e.height / 2) - (row.y + row.height / 2)) < 12);
                 assert(tool, `Missing ${name} for the reply by ${author}`);
-                await page.click(tool.x + tool.width / 2, tool.y + tool.height / 2);
+                await clickPoint(page, tool.x + tool.width / 2, tool.y + tool.height / 2);
             };
             // The flyout has its own popup root. Use its native keyboard navigation.
             await rowTool("designer", "CommentMenu");
@@ -821,7 +836,7 @@ await run([
             const menu = (await state(page)).elements.find(e => e.hit && e.automationName === "More comment actions"
                 && Math.abs((e.y + e.height / 2) - (nested.y + nested.height / 2)) < 12);
             assert(menu, "No overflow next to the new reply");
-            await page.click(menu.x + menu.width / 2, menu.y + menu.height / 2);
+            await clickPoint(page, menu.x + menu.width / 2, menu.y + menu.height / 2);
             await page.setPermission("clipboard-read", "granted");
             await page.setPermission("clipboard-write", "granted");
             // Flyout menus can use a separate popup root. Select the first action by keyboard.

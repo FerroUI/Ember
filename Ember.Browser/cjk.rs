@@ -99,7 +99,7 @@ impl CjkCollection {
         // Finish shaping this frame before registering the downloaded face or
         // invalidating controls. The fetch future resumes on the UI dispatcher.
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let bytes = load().await;
                 let Some(collection) = weak.upgrade() else {
                     return;

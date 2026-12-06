@@ -65,7 +65,7 @@ impl ReaderView {
         let generation = self.library_generation.get();
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let transfer = repo.download_thread_with_progress(
                     id,
                     10000,
@@ -259,7 +259,7 @@ impl ReaderView {
         self.storage_request.set(request);
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let result = repo.cache_stats().await;
                 let Some(view) = weak.upgrade().filter(|v| {
                     v.storage_request.get() == request && v.storage_report.borrow().is_some()
@@ -305,7 +305,7 @@ impl ReaderView {
         self.set_cache_work(CacheWork::Cleaning);
         let weak = self.to_ref().downgrade();
         drop(
-            Dispatcher::ui_thread().invoke_async_task_local(move || async move {
+            Dispatcher::ui_thread().spawn_local(async move {
                 let Some(view) = weak.upgrade() else { return };
                 let clean = repo.clean_temporary_cache(&view.state.borrow());
                 drop(view);
