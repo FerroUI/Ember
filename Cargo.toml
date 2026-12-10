@@ -147,7 +147,7 @@ ferroui-x11 = { version = "=0.7.0-preview.1", path = "FerroUI/src/FerroUI.X11" }
 ferroui-wayland = { version = "=0.7.0-preview.1", path = "FerroUI/src/FerroUI.Wayland" }
 ferroui-ios = { version = "=0.7.0-preview.1", path = "FerroUI/src/iOS/FerroUI.iOS", default-features = false }
 ferroui-freedesktop = { version = "=0.7.0-preview.1", path = "FerroUI/src/FerroUI.FreeDesktop" }
-ferroui-android = { version = "=0.7.0-preview.1", path = "FerroUI/src/Android/FerroUI.Android" }
+ferroui-android = { version = "=0.7.0-preview.1", path = "FerroUI/src/Android/FerroUI.Android", default-features = false }
 ferroui-browser = { version = "=0.7.0-preview.1", path = "FerroUI/src/Browser/FerroUI.Browser", default-features = false }
 ferroui-headless = { version = "=0.7.0-preview.1", path = "FerroUI/src/Headless/FerroUI.Headless" }
 ferroui-headless-vnc = { version = "=0.7.0-preview.1", path = "FerroUI/src/Headless/FerroUI.Headless.Vnc" }
@@ -165,6 +165,13 @@ ferroui-xaml-interactivity = { version = "=0.7.0-preview.1", path = "FerroUI/src
 ferroui-xaml-behaviors-animations = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Behaviors.Animations" }
 ferroui-xaml-interactions = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Interactions" }
 ferroui-xaml-interactions-reactiveui = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Interactions.ReactiveUI" }
+# The components (docs/release-components.md, section 3). FerroBoard is Apache-2.0 (section 3.3).
+ferroribbon-core = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroRibbon/src/FerroRibbon.Core" }
+ferroribbon = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroRibbon/src/FerroRibbon" }
+ferroribbon-platform = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroRibbon/src/FerroRibbon.Platform" }
+ferroboard-core = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroBoard/src/FerroBoard.Core" }
+ferroboard-core-ferro = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroBoard/src/FerroBoard.Core.Ferro" }
+ferroboard-controls = { version = "=0.7.0-preview.1", path = "FerroUI/components/FerroBoard/src/FerroBoard.Controls" }
 ferroui-xaml-interactions-custom = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Interactions.Custom" }
 ferroui-xaml-behaviors = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Behaviors" }
 ferroui-xaml-interactions-draggable = { version = "=0.7.0-preview.1", path = "FerroUI/src/Behaviors/FerroUI.Xaml.Interactions.Draggable" }
@@ -244,6 +251,9 @@ ash = { version = "=0.38.0", default-features = false, features = ["loaded", "de
 # Tokio. `futures-util` for the streams of signals and for waiting on one of two futures.
 zbus = { version = "=6.5.0" }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# The asynchronous commands of Ribbon (`ferroribbon-core`) and their tests.
+futures-channel = "0.3.34"
+futures-executor = "0.3.34"
 # The Wayland platform (docs/porting/wayland-platform.md, section 2): the protocol bindings over
 # libwayland-client, which is opened at run time (`dlopen`), because EGL needs the display and the
 # surfaces of that library; the cursor themes; `libwayland-egl` and `libxkbcommon`, opened at run
@@ -435,6 +445,11 @@ opt-level = "z"
 
 [profile.dist.package.ferroui-diagnostics]
 opt-level = "z"
+
+# The Ribbon gallery in the browser: a debug build keeps within Chromium's limit of the size of a
+# WebAssembly module without its debug information.
+[profile.dev.package.ferroribbon-browser]
+debug = 0
 
 # The WebAssembly module of the browser (scripts/build-browser.sh): optimised for size, because the
 # module is downloaded and compiled by every visitor (docs/porting/browser-platform.md, section 18).
