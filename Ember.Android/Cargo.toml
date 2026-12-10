@@ -20,7 +20,7 @@ crate-type = ["cdylib"]
 ember = { path = "../Ember" }
 ferroui-base = { workspace = true }
 ferroui-controls = { workspace = true }
-ferroui-android = { workspace = true }
+ferroui-android = { workspace = true, features = ["skia", "alerts"] }
 # The four standard weights of Inter: Ember names no Thin or Light. A path dependency, because the
 # workspace entry keeps the default features (FerroUI/docs/apps.md, section 5).
 ferroui-fonts-inter = { path = "../FerroUI/src/FerroUI.Fonts.Inter", default-features = false }
