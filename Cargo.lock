@@ -666,9 +666,7 @@ version = "0.7.0-preview.1"
 dependencies = [
  "ferroui-base",
  "ferroui-controls",
- "ferroui-harfbuzz",
  "ferroui-opengl",
- "ferroui-skia",
  "ferroui-system",
  "ferroui-vulkan",
  "jni-sys 0.4.1",
@@ -703,6 +701,7 @@ dependencies = [
  "ferroui-opengl",
  "ferroui-skia",
  "ferroui-vello",
+ "js-sys",
  "url",
  "wasm-bindgen",
 ]
@@ -749,6 +748,7 @@ version = "0.7.0-preview.1"
 dependencies = [
  "ferroui-base",
  "ferroui-controls",
+ "ferroui-freedesktop",
  "ferroui-harfbuzz",
  "ferroui-native",
  "ferroui-skia",
@@ -936,6 +936,7 @@ dependencies = [
 name = "ferroui-native"
 version = "0.7.0-preview.1"
 dependencies = [
+ "block2",
  "cc",
  "ferroui-base",
  "ferroui-controls",
@@ -943,6 +944,8 @@ dependencies = [
  "ferroui-microcom",
  "ferroui-opengl",
  "microcom-codegen",
+ "objc2",
+ "objc2-foundation",
  "url",
 ]
 
